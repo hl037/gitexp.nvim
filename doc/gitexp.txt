@@ -1,0 +1,94 @@
+*gitexp.txt*  Git history explorer
+
+==============================================================================
+CONTENTS                                                     *gitexp*
+
+  1. Commands ................................ |gitexp-commands|
+  2. Panel ................................... |gitexp-panel|
+  3. Configuration ........................... |gitexp-config|
+
+Requires treeasy.nvim (https://github.com/hl037/treeasy.nvim).
+
+==============================================================================
+1. COMMANDS                                                *gitexp-commands*
+
+:Gitexp [open]       Open or focus the panel.                       *:Gitexp*
+:Gitexp close        Close the panel.
+:Gitexp toggle       Open or close the panel.
+:Gitexp back         Return to the original working directory.
+:Gitexp refresh      Reload the log.
+:Gitexp exclude      Exclude the current window from re-targeting.
+:Gitexp include      Include the current window in re-targeting again.
+
+==============================================================================
+2. PANEL                                                      *gitexp-panel*
+
+The panel shows `git log --graph --all` of the repository containing the
+current directory. A header holds the clickable buttons [↻ Refresh],
+[⌂ Original], [? Help], [✕ Close] and, when a branch is marked, [✕ Unmark].
+
+Default mappings (treeasy events of the class "gitexp"):
+
+  <CR> <2-LeftMouse>  activate       Commit line: check out the commit in the
+                                     temporary worktree and |:cd| into it.
+                                     File line: diff with the first parent.
+  <LeftRelease>       click          Hash: check out. Arrow: show files.
+                                     Branch name: mark it. File: diff.
+  <Tab> za o          toggle         Show / hide the changed files.
+  d                   diff           Commit: `git show`. File: side-by-side
+                                     diff with the first parent.
+  D                   diff_worktree  Commit: patch against the original
+                                     working tree. File: side-by-side diff
+                                     with the original file.
+  y                   yank           Yank the full hash, or the file path.
+  b                   move_branch    Select a local branch and move it to the
+                                     commit.
+  m                   mark_branch    Mark a branch of the commit.
+  p                   put_branch     Move the marked branch to the commit.
+  <BS> O              back           Return to the original directory.
+  R                   refresh        Reload the log.
+  q                   close          Close the panel.
+  g?                  help           Show / hide the help in the header.
+
+Diffs open in a new tab; `q` in a gitexp scratch buffer closes the tab.
+
+Checkout ~
+The first checkout creates a detached worktree in a temporary directory
+(`git worktree add --detach`); next checkouts reuse it. The working directory
+becomes the subdirectory matching the original one. The worktree is removed
+when Neovim exits.
+
+Windows re-targeting ~                                      *w:gitexp_exclude*
+On every version switch, each window (all tabs) showing a file of the previous
+version shows the same file in the new version, following renames and moves.
+The cursor position is kept. A file absent from the new version is replaced by
+a placeholder buffer named "<path> <not existing in this commit>".
+Windows with |w:gitexp_exclude| set are skipped. The variable is set on a
+switch for each window showing something outside the previous version.
+Unnamed empty buffers neither follow nor exclude their window. Disabled when
+'follow_buffers' is false.
+
+Moving a branch ~
+A confirmation shows the move kind (fast-forward, rewind or divergence). A
+branch checked out in a worktree is moved with `git reset --keep` run in that
+worktree; any other branch with `git branch -f`.
+
+==============================================================================
+3. CONFIGURATION                                            *gitexp-config*
+
+>lua
+  require("gitexp").setup({
+    width           = 0.45,   -- columns, or fraction of 'columns' when < 1
+    max_count       = 1000,   -- commits loaded at once
+    date            = "iso",  -- "iso" or "relative"
+    follow_buffers  = true,   -- re-target windows on a version switch
+    cleanup_on_back = false,  -- remove the worktree on return
+    keymaps         = { ... },-- event -> list of keys, see |gitexp-panel|
+  })
+<
+Colors are set with `require("treeasy").set_colors("gitexp", {...})`; values
+set before the panel opens are kept. Names: title label path btn key help sep
+err hash date subject author paren head branch remote tag marked current arrow
+st_A st_M st_D st_R st_C st_T g1 g2 g3 g4 g5 g6.
+
+ vim:tw=78:ts=8:ft=help:norl:
