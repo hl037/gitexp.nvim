@@ -6,6 +6,7 @@ CONTENTS                                                     *gitexp*
   1. Commands ................................ |gitexp-commands|
   2. Panel ................................... |gitexp-panel|
   3. Configuration ........................... |gitexp-config|
+  4. Events .................................. |gitexp-events|
 
 Requires treeasy.nvim (https://github.com/hl037/treeasy.nvim).
 
@@ -91,4 +92,23 @@ set before the panel opens are kept. Names: title label path btn key help sep
 err hash date subject author paren head branch remote tag marked current arrow
 st_A st_M st_D st_R st_C st_T g1 g2 g3 g4 g5 g6.
 
+==============================================================================
+4. EVENTS                                                   *gitexp-events*
+
+                                                        *User_GitexpSwitch*
+User GitexpSwitch
+  Fired after each version switch (checkout of another commit, return to
+  the original working directory), once the working directory has changed
+  and the windows have been re-targeted. `ev.data` holds:
+    `top`       toplevel of the explored repository
+    `old_root`  directory of the previous version (worktree or `top`)
+    `new_root`  directory of the new version (worktree or `top`)
+    `old_hash`  previous commit, nil for the original working tree
+    `new_hash`  new commit, nil for the original working tree
+>lua
+  vim.api.nvim_create_autocmd("User", {
+    pattern  = "GitexpSwitch",
+    callback = function(ev) print(ev.data.old_root, "->", ev.data.new_root) end,
+  })
+<
  vim:tw=78:ts=8:ft=help:norl:

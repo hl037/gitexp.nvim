@@ -1,7 +1,9 @@
 :Gitexp	gitexp.txt	/*:Gitexp*
+User_GitexpSwitch	gitexp.txt	/*User_GitexpSwitch*
 gitexp	gitexp.txt	/*gitexp*
 gitexp-commands	gitexp.txt	/*gitexp-commands*
 gitexp-config	gitexp.txt	/*gitexp-config*
+gitexp-events	gitexp.txt	/*gitexp-events*
 gitexp-panel	gitexp.txt	/*gitexp-panel*
 gitexp.txt	gitexp.txt	/*gitexp.txt*
 w:gitexp_exclude	gitexp.txt	/*w:gitexp_exclude*

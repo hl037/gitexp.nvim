@@ -100,6 +100,21 @@ moved with `git branch -f`. A branch checked out in a worktree (the original
 repository, typically) is moved with `git reset --keep` in that worktree, which
 updates its files and refuses to overwrite local changes.
 
+## Events
+
+`User GitexpSwitch` is fired after each version switch, once the working
+directory has changed and the windows have been re-targeted. `ev.data` holds
+`top`, `old_root`, `new_root` (directories of the previous and new versions:
+the temporary worktree or the original repository) and `old_hash`, `new_hash`
+(nil for the original working tree).
+
+```lua
+vim.api.nvim_create_autocmd("User", {
+  pattern  = "GitexpSwitch",
+  callback = function(ev) print(ev.data.old_root, "->", ev.data.new_root) end,
+})
+```
+
 ## Configuration
 
 ```lua

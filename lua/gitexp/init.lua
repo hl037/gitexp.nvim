@@ -136,6 +136,24 @@ local function cd(dir)
   vim.cmd.cd(vim.fn.fnameescape(dir))
 end
 
+---Fire the `User GitexpSwitch` autocommand after a version switch.
+---Data: top, old_root, new_root (directories holding the old and new version),
+---old_hash, new_hash (nil designates the original working tree).
+local function emit_switch(old_hash, new_hash)
+  local s = M.state
+  vim.api.nvim_exec_autocmds("User", {
+    pattern  = "GitexpSwitch",
+    modeline = false,
+    data     = {
+      top      = s.top,
+      old_root = old_hash and s.worktree or s.top,
+      new_root = new_hash and s.worktree or s.top,
+      old_hash = old_hash,
+      new_hash = new_hash,
+    },
+  })
+end
+
 ---Check out {hash} in the temporary worktree and cd into it.
 ---@param hash string
 function M.checkout(hash)
@@ -182,6 +200,7 @@ function M.checkout(hash)
 
   cd(target)
   follow_buffers(old_hash, hash)
+  if old_hash ~= hash then emit_switch(old_hash, hash) end
   require("gitexp.panel").refresh()
 end
 
@@ -193,6 +212,7 @@ function M.back()
   local old_hash = s.current
   s.current = nil
   follow_buffers(old_hash, nil)
+  if old_hash then emit_switch(old_hash, nil) end
   if M.config.cleanup_on_back then remove_worktree() end
   require("gitexp.panel").refresh()
 end
