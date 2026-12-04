@@ -95,6 +95,17 @@ st_A st_M st_D st_R st_C st_T g1 g2 g3 g4 g5 g6.
 ==============================================================================
 4. EVENTS                                                   *gitexp-events*
 
+                                          *User_GitexpOpen* *User_GitexpClose*
+User GitexpOpen
+User GitexpClose
+  Fired when the panel buffer starts being displayed in a window (any tab),
+  and when it is no longer displayed in any window. `ev.data` holds:
+    `top`       toplevel of the explored repository
+    `worktree`  temporary worktree path, nil when none exists
+    `hash`      commit checked out in the worktree, nil when the working
+                directory is the original one
+    `root`      directory of the current version (worktree or `top`)
+
                                                         *User_GitexpSwitch*
 User GitexpSwitch
   Fired after each version switch (checkout of another commit, return to

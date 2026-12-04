@@ -1,4 +1,6 @@
 :Gitexp	gitexp.txt	/*:Gitexp*
+User_GitexpClose	gitexp.txt	/*User_GitexpClose*
+User_GitexpOpen	gitexp.txt	/*User_GitexpOpen*
 User_GitexpSwitch	gitexp.txt	/*User_GitexpSwitch*
 gitexp	gitexp.txt	/*gitexp*
 gitexp-commands	gitexp.txt	/*gitexp-commands*

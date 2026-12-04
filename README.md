@@ -102,6 +102,11 @@ updates its files and refuses to overwrite local changes.
 
 ## Events
 
+`User GitexpOpen` / `User GitexpClose` are fired when the panel starts being
+displayed in a window (any tab) and when it is no longer displayed anywhere.
+`ev.data` holds `top`, `worktree`, `hash` (commit checked out, nil for the
+original working tree) and `root` (directory of the current version).
+
 `User GitexpSwitch` is fired after each version switch, once the working
 directory has changed and the windows have been re-targeted. `ev.data` holds
 `top`, `old_root`, `new_root` (directories of the previous and new versions:

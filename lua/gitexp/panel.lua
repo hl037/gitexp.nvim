@@ -520,6 +520,31 @@ local function initial_target()
   return first
 end
 
+-- Whether the panel buffer is displayed in a window of any tab, as last
+-- reported through GitexpOpen / GitexpClose.
+local shown = false
+
+-- Fire `User GitexpOpen` / `User GitexpClose` when the panel buffer starts or
+-- stops being displayed in any window.
+local function sync_shown()
+  local now = P.view ~= nil
+    and vim.api.nvim_buf_is_valid(P.view.buffer)
+    and #vim.fn.win_findbuf(P.view.buffer) > 0
+  if now == shown then return end
+  shown = now
+  local s = gitexp.state
+  vim.api.nvim_exec_autocmds("User", {
+    pattern  = now and "GitexpOpen" or "GitexpClose",
+    modeline = false,
+    data     = {
+      top      = s.top,
+      worktree = s.worktree,
+      hash     = s.current,
+      root     = s.current and s.worktree or s.top,
+    },
+  })
+end
+
 function P.open()
   local win = P.win()
   if win then
@@ -545,7 +570,12 @@ function P.open()
       buffer   = buf,
       callback = function()
         if P.view then P.view.window = vim.api.nvim_get_current_win() end
+        vim.schedule(sync_shown)
       end,
+    })
+    vim.api.nvim_create_autocmd({ "BufWinLeave", "BufWipeout" }, {
+      buffer   = buf,
+      callback = function() vim.schedule(sync_shown) end,
     })
   end
   setup_window(win)
@@ -553,6 +583,7 @@ function P.open()
   P.refresh()
   local target = initial_target()
   if target then P.view:goto_node(target) end
+  sync_shown()
 end
 
 function P.close()
